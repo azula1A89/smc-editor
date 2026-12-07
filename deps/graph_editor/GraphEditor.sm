@@ -1,23 +1,10 @@
-%start StartMap::Start
+%start StartMap::Select
 %class GraphEditor
 %fsmclass GraphEditorContext
 %header graph_editor.hpp
 
 %map StartMap
 %%
-Start
-{
-	left_click[ctxt.hit_nothing()]				nil{ log("Start click nothing->nil"); }
-			[ctxt.hit_node()]					Select{ log("Start click node->Select"); }
-			[ctxt.hit_edge()]					Select{ log("Start click edge->Select"); }
-			[ctxt.hit_cluster()]				Select{ log("Start click cluster->Select"); }
-	left_shift_down[ctxt.is_node_selected()]	push(CreateEdge){ set_source_node(); log("Start selected node && shift down->CreateEdge");}
-	delete_pressed[ctxt.has_current_item()]		nil{ delete_current_item(); }
-	double_click[ctxt.hit_nothing()]			CreateNode{ log("Start double click nothing->CreateNode"); }
-				[ctxt.hit_node()]				Select/push(EditProperty){ log("Start double click node->EditProperty"); }
-				[ctxt.hit_edge()]				Select/push(EditProperty){ log("Start double click edge->EditProperty"); }
-	Default											nil{}
-}
 
 Select
 Entry { select_current_item(); log("Enter Select");}
@@ -31,7 +18,7 @@ Exit { unselect_current_item(); log("Exit Select");}
 	double_click[ctxt.hit_nothing()]			CreateNode{ log("Select double click nothing->CreateNode"); }
 				[ctxt.hit_node()]				push(EditProperty){log("Select double click node->EditProperty");}
 				[ctxt.hit_edge()]				push(EditProperty){log("Select double click edge->EditProperty");}
-	delete_pressed[ctxt.has_current_item()]		Start{ delete_current_item(); log("Delete selected graph element");}
+	delete_pressed[ctxt.has_current_item()]		nil{ delete_current_item(); log("Delete selected graph element");}
 	Default											nil{}
 }
 
@@ -41,13 +28,13 @@ Entry{ open_popup("property window"); }
 	delete_pressed[ctxt.has_current_item()]	pop{ delete_current_item(); log("Delete selected item from properties");}
 	button_cancel_pressed						pop{ }
 	button_ok_pressed							pop{ }
-	Default											nil{}
+	Default										nil{}
 }
 
 CreateNode
 Entry{ open_popup("create node window"); }
 {
-	button_cancel_pressed						Start{}
+	button_cancel_pressed						Select{}
 	button_ok_pressed							Select{}
 	Default										nil{}
 }
